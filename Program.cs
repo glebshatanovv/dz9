@@ -1,252 +1,131 @@
-﻿using System;
-using System.Net.Http.Headers;
-using System.Runtime.CompilerServices;
+﻿
+using System;
+using System.Collections.Generic;
 
-enum Color
+public interface IGame
 {
-    red,
-    blue,
-    green,
-    yellow,
-    purple,
-    black
+    void Play(Team team);
 }
 
-abstract class Figure
+public class Team
 {
-    protected Color color;
-    protected bool visiable;
+    public string Country { get; set; }
+    public int Members { get; set; }
 
-    public Figure(Color color, bool visiable = true)
+    public Team(string country)
     {
-        this.color = color;
-        this.visiable = visiable;
-    }
-
-    public abstract void MoveHorizontally(double dx);
-    public abstract void MoveVertically(double dy);
-
-    public virtual void ChangeColor(Color color) // virtual позоволяет дочерним классам переопределять метод
-    {
-        this.color = color;
-    }
-
-    public void SetVisiable(bool visiable)
-    {
-        this.visiable = visiable;
-    }
-
-    public bool CheckVisiable()
-    {
-        return this.visiable;
-    }
-
-    public virtual void Show()
-    {
-        Console.WriteLine("Цвет" + color);
-        Console.WriteLine("Видиомсть" + (visiable ? "Видимая" : "Невидимая"));
-    }
-
-    public void Menu()
-    {
-        int choice;
-        do
-        {
-            Console.WriteLine("\n===== МЕНЮ ФИГУРЫ =====");
-            Console.WriteLine("1. Переместить по горизонтали");
-            Console.WriteLine("2. Переместить по вертикали");
-            Console.WriteLine("3. Изменить цвет");
-            Console.WriteLine("4. Изменить видимость");
-            Console.WriteLine("5. Проверить видимость");
-            Console.WriteLine("6. Вывести информацию");
-            Console.WriteLine("0. Выход");
-            Console.Write("Выберите действие: ");
-
-            choice = Convert.ToInt32(Console.ReadLine());
-
-            switch (choice)
-            {
-                case 1:
-                    Console.Write("Введите смещение: ");
-                    double dx = Convert.ToDouble(Console.ReadLine());
-                    MoveHorizontally(dx);
-                    break;
-
-                case 2:
-                    Console.Write("Введите смещение: ");
-                    double dy = Convert.ToDouble(Console.ReadLine());
-                    MoveVertically(dy);
-                    break;
-
-                case 3:
-                    Console.WriteLine("Выберите цвет:");
-                    Console.WriteLine("0 - Красный");
-                    Console.WriteLine("1 - Зеленый");
-                    Console.WriteLine("2 - Синий");
-                    Console.WriteLine("3 - Желтый");
-                    Console.WriteLine("4 - Черный");
-                    Console.WriteLine("5 - Белый");
-
-                    int c = Convert.ToInt32(Console.ReadLine());
-
-                    if (Enum.IsDefined(typeof(Color), c))
-                    {
-                        ChangeColor((Color)c);
-                    }
-                    else
-                    {
-                        Console.WriteLine("Неверный цвет!");
-                    }
-
-                    break;
-
-                case 4:
-                    Console.Write("1 - Видимая, 0 - Невидимая: ");
-                    int v = Convert.ToInt32(Console.ReadLine());
-
-                    if (v == 0 || v == 1)
-                        CheckVisiable();
-                    else
-                        Console.WriteLine("Неверное значение!");
-                    break;
-
-                case 5:
-                    Console.WriteLine(CheckVisiable()
-                        ? "Фигура видимая"
-                        : "Фигура невидимая");
-                    break;
-
-                case 6:
-                    Show();
-                    break;
-
-                case 0:
-                    Console.WriteLine("Выход из меню.");
-                    break;
-
-                default:
-                    Console.WriteLine("Неверный пункт меню!");
-                    break;
-            }
-        } while (choice != 0);
+        Country = country;
+        Members = 15;
     }
 }
 
-class Point : Figure
+public class Beach : IGame
 {
-    protected double x;
-    protected double y;
-
-    public Point(double x = 0, double y = 0, Color color = Color.black, bool visiable = true) : base(color, visiable)
+    public void Play(Team team)
     {
-        this.x = x;
-        this.y = y;
-    }
-
-    public override void MoveHorizontally(double dx)
-    {
-        x += dx;
-    }
-
-    public override void MoveVertically(double dy)
-    {
-        y += dy;
-    }
-
-    public void Move(double dx, double dy)
-    {
-        x += dx;
-        y += dy;
-    }
-
-    public override void Show()
-    {
-        Console.WriteLine("\n---ТОЧКА---");
-        base.Show();
-        Console.WriteLine("Координата х:" + x);
-        Console.WriteLine("Координата y:" + y);
+        Console.WriteLine(team.Country + 
+            " участвует в игре Пляж");
     }
 }
 
-class Circle : Point
+public class Mousetrap : IGame
 {
-    private double radius;
-
-    public Circle(double x, double y, double radius, Color color = Color.black, bool visiable = true)
-        : base(x, y, color, visiable)
+    public void Play(Team team)
     {
-        this.radius = radius;
-    }
-
-    public double Area()
-    {
-        return Math.PI * radius * radius;
-    }
-
-    public override void Show()
-    {
-        Console.WriteLine("\n---ОКРУЖНОСТЬ---");
-        base.Show();
-        Console.WriteLine("Радиус:" + radius);
+        Console.WriteLine(team.Country + 
+            " участвует в игре Мышеловка");
     }
 }
 
-class Rectangle : Point
+public class Sea : IGame
+{
+    public void Play(Team team)
     {
-        private double width;
-        private double height;
+        Console.WriteLine(team.Country + 
+            " участвует в игре Море");
+    }
+}
 
-        public Rectangle(double x, double y, double width, double height, Color color = Color.black, bool visiable = true) : base(x, y, color, visiable)
-        {
-            this.width = width;
-            this.height = height;
-        }
+public class Fishing : IGame
+{
+    public void Play(Team team)
+    {
+        Console.WriteLine(team.Country + 
+            " участвует в игре Рыбалка");
+    }
+}
 
-        public double Area()
-        {
-            return width * height;
-        }
+public class Postmen : IGame
+{
+    public void Play(Team team)
+    {
+        Console.WriteLine(team.Country + 
+            " участвует в игре Почтальоны");
+    }
+}
 
-        public override void Show()
+public class Slide : IGame
+{
+    public void Play(Team team)
+    {
+        Console.WriteLine(team.Country + 
+            " участвует в игре Горка");
+    }
+}
+
+// Дополнительная игра
+public class Basketball : IGame
+{
+    public void Play(Team team)
+    {
+        Console.WriteLine(team.Country + 
+            " участвует в игре Баскетбол");
+    }
+}
+
+public class BigRaces
+{
+    private List<IGame> games = new List<IGame>();
+
+    public void AddGame(IGame game)
+    {
+        games.Add(game);
+    }
+
+    public void Start(Team team)
+    {
+        Console.WriteLine("\nКоманда: " + team.Country);
+        Console.WriteLine("Количество участников: " + team.Members);
+
+        foreach (IGame game in games)
         {
-            Console.WriteLine("/n---ПРЯМОУГОЛЬНИК");
-            base.Show();
-            Console.WriteLine("Ширина:" + width);
-            Console.WriteLine("Высота:" + height);
-            Console.WriteLine("Площадь:" + Area);
+            game.Play(team);
         }
     }
-
+}
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
-        int choice;
+        Team russia = new Team("Россия");
+        Team france = new Team("Франция");
+        Team china = new Team("Китай");
+        Team kazakhstan = new Team("Казахстан");
 
-        Console.WriteLine("Выберите фигуру:");
-        Console.WriteLine("1. Точка");
-        Console.WriteLine("2. Окружность");
-        Console.WriteLine("3. Прямоугогльник");
+        BigRaces races = new BigRaces();
+        
+        races.AddGame(new Beach());
+        races.AddGame(new Mousetrap());
+        races.AddGame(new Sea());
+        races.AddGame(new Fishing());
+        races.AddGame(new Postmen());
+        races.AddGame(new Slide());
+        races.AddGame(new Basketball());
 
-        choice = Convert.ToInt32(Console.ReadLine());
-
-        switch (choice)
-        {
-            case 1:
-                Point p = new Point(1, 1, Color.black);
-                p.Menu();
-                break;
-            case 2:
-                Circle c = new Circle(1, 1, 1, Color.black);
-                c.Menu();
-                break;
-            case 3:
-                Rectangle r = new Rectangle(1, 1, 1, 1, Color.black, true);
-                r.Menu();
-                break;
-        }
+        races.Start(russia);
+        races.Start(france);
+        races.Start(china);
+        races.Start(kazakhstan);
     }
 }
-
-            
